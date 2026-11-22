@@ -1,0 +1,151 @@
+
+    :root {
+      --paper: #f7f5ee;
+      --ink: #292c29;
+      --map-line: #a34872;
+      --map-hover: #edc9d8;
+      --map-fill: #f7f5ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: auto;
+      padding: 48px 5%;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: normal;
+      letter-spacing: -0.05em;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-family: Arial, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 190px;
+      align-items: center;
+      gap: 25px;
+      margin-top: 55px;
+    }
+
+    .map-container {
+      width: 100%;
+    }
+
+    .map-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .region {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .region path {
+      fill: var(--map-fill);
+      stroke: var(--map-line);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      transition: fill 250ms ease,
+                  stroke-width 250ms ease;
+    }
+
+    .region:hover path,
+    .region:focus-visible path {
+      fill: var(--map-hover);
+      stroke-width: 5;
+    }
+
+    .region text {
+      fill: var(--ink);
+      font-family: Arial, sans-serif;
+      font-size: 25px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    .legend {
+      border: 2px solid var(--map-line);
+      padding: 20px;
+      transform: rotate(2deg);
+      font-family: Arial, sans-serif;
+    }
+
+    .legend h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin: 0 0 18px;
+    }
+
+    .legend a {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin: 12px 0;
+    }
+
+    .legend a:hover,
+    .legend a:focus-visible {
+      color: var(--map-line);
+      text-decoration: underline;
+    }
+
+    footer {
+      font-family: Arial, sans-serif;
+      font-size: 0.75rem;
+      margin-top: 50px;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 700px) {
+      .page { padding: 30px 5%; }
+
+      .map-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .legend {
+        transform: none;
+        max-width: 300px;
+      }
+
+      .region text { font-size: 28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .region path { transition: none; }
+    }

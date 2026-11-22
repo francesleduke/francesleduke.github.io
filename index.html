@@ -1,11 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Frances' Personal Site</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frances LeDuke | Researcher + Creative Coder</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
 </head>
+
 <body>
-    <h1>Hello World!</h1>
-    <p>This is my website.</p>
+  <div class="page">
+
+    <header>
+      <h1 style="color:#edc9d8">Frances LeDuke</h1> 
+      <div class="subtitle">researcher + creative coder</div>
+    </header>
+
+    <main class="map-layout">
+
+      <div class="map-container">
+        <svg viewBox="0 0 1000 720"
+             role="group"
+             aria-label="Interactive portfolio map">
+
+          <!-- ABOUT: northern region -->
+          <a class="region"
+             href="about.html"
+             aria-label="About me">
+            <path d="
+              M 200 200
+              Q 225 158 245 200 
+              M 245 200
+              Q 255 225 235 245
+              M 235 245 
+              Q 230 263 240 270
+          
+              " />
+            <text x="544" y="210"> </text>
+          </a> 
+
+          <!-- CV: western region -->
+          <a class="region"
+             href="cv.html"
+             aria-label="Curriculum vitae">
+            <path d="
+              
+              Z" />
+            <text x="254" y="423"> </text>
+          </a>
+
+          <!-- BLOG: central region -->
+          <a class="region"
+             href="blog.html"
+             aria-label="Blog">
+            <path d="
+              
+              Z" />
+            <text x="530" y="454"> </text>
+          </a>
+
+          <!-- PROJECTS: eastern / southern region -->
+          <a class="region"
+             href="projects.html"
+             aria-label="Projects">
+            <path d="
+              
+              Z" />
+            <text x="765" y="500"> </text>
+          </a>
+
+        </svg>
+      </div>
+
+      <nav class="legend" aria-label="Portfolio links">
+        <h2>Map legend</h2>
+        <a href="cv.html">01 — CV</a>
+        <a href="https://github.com/" target="_blank"
+           rel="noopener noreferrer">02 — GitHub</a>
+        <a href="https://www.linkedin.com/" target="_blank"
+           rel="noopener noreferrer">03 — LinkedIn</a>
+        <a href="mailto:your-email@example.com">04 — Email</a>
+      </nav>
+
+    </main>
+
+    <footer>
+      An experimental atlas of research, projects, and ideas.
+    </footer>
+
+  </div>
 </body>
+</html>
+
+
 </html>
