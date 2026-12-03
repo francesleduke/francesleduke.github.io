@@ -149,3 +149,13 @@
     @media (prefers-reduced-motion: reduce) {
       .region path { transition: none; }
     }
+
+
+.contour {
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.contour.highlighted {
+    filter: brightness(1.3);
+}
