@@ -20,7 +20,13 @@
     <div class="subtitle">researcher + creative coder</div>
   </header>
 
-  <main id="chart" class="map-container" aria-label="Interactive terrain chart"></main>
+  <main class="map-layout">
+    <div id="chart" class="map-container" aria-label="Interactive terrain chart"></div>
+    <aside id="region-details" class="legend" aria-live="polite">
+      <h2>Explore the map</h2>
+      <p>Click a terrain region to zoom in and see its projects. Click it again to zoom back out.</p>
+    </aside>
+  </main>
 
 <script>
 
@@ -121,12 +127,58 @@ const labels = {
     "peak-two": "Previous Research"
 };
 
+const projectsByRegion = {
+    "valley": [],
+    "small-hill": [],
+    "peak-one": [],
+    "peak-two": []
+};
+
+const regionDetails = d3.select("#region-details");
+
+function showRegionDetails(region) {
+    regionDetails.selectAll("*").remove();
+    regionDetails.append("h2").text(labels[region]);
+
+    const projects = projectsByRegion[region];
+    if (projects.length === 0) {
+        regionDetails.append("p").text("No projects added to this region yet.");
+        return;
+    }
+
+    const list = regionDetails.append("ul");
+    list.selectAll("li")
+        .data(projects)
+        .join("li")
+        .each(function(project) {
+            const item = d3.select(this);
+            if (project.url) {
+                item.append("a")
+                    .attr("href", project.url)
+                    .text(project.title);
+            } else {
+                item.append("strong").text(project.title);
+            }
+            item.append("p").text(project.description);
+        });
+}
+
+function showMapInstructions() {
+    regionDetails.selectAll("*").remove();
+    regionDetails.append("h2").text("Explore the map");
+    regionDetails.append("p")
+        .text("Click a terrain region to zoom in and see its projects. Click it again to zoom back out.");
+}
+
 const tooltip = d3.select("body")
     .append("div")
     .attr("class", "tooltip")
     .style("opacity", 0);
   
-svg.append("g")
+const terrain = svg.append("g");
+let activeRegion = null;
+
+terrain
     .attr("stroke", "black")
     .selectAll("path")
     .data(regions)
@@ -162,9 +214,27 @@ svg.append("g")
     tooltip.style("opacity", 0);
 })
 
-    // Click the region
+    // Click a region to zoom in, or click it again to zoom back out.
     .on("click", function(event, d) {
-        console.log(getGroup(d));
+        const region = getGroup(d);
+        if (region === "nothing") return;
+
+        if (activeRegion === region) {
+            activeRegion = null;
+            terrain.transition()
+                .duration(750)
+                .attr("transform", "translate(0,0) scale(1)");
+            showMapInstructions();
+            return;
+        }
+
+        activeRegion = region;
+        const [x, y] = path.centroid(d);
+        const scale = 2;
+        terrain.transition()
+            .duration(750)
+            .attr("transform", `translate(${width / 2 - x * scale},${height / 2 - y * scale}) scale(${scale})`);
+        showRegionDetails(region);
     });
 
   return svg.node();
