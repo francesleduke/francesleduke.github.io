@@ -1,0 +1,10 @@
+
+.contour {
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.contour:hover {
+    filter: brightness(1.3);
+    stroke-width: 2px;
+}
