@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- import d3 -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script> 
+
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<!-- make a container for the chart -->
+
+<div id="chart"></div>
+
+<script>
+
+// make up elevation data (I used ChatGPT to help me make the chart into a javascript function, add a custom number array, and display the chart)
+// I am editing these values myself to manipulate my design terrain
+const data = {
+  width: 20,
+  height: 15,
+  values: [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 2, 2, 3, 3, 2, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 2, 2, 3, 3, 2, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 4, 4, 2, 2, 0, 0,
+    0, 0, 0, 4, 4, 9, 9, 6, 6, 3, 3, 3, 4, 4, 7, 7, 3, 3, 0, 0,
+    0, 0, 0, 4, 4, 9, 9, 6, 6, 3, 3, 3, 4, 4, 7, 7, 3, 3, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 5, 5, 2, 2, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 5, 5, 2, 2, 0, 0,
+    0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 0, 0, 1, 1, 3, 3, 3, 3, 3, 5, 5, 1, 1, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 1, 1, 3, 3, 3, 3, 3, 5, 5, 1, 1, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  ]
+};
+
+// Add irregularity to the terrain
+data.values = data.values.map((value, i) => {
+    const x = i % data.width;
+    const y = Math.floor(i / data.width);
+
+    const variation =
+        Math.sin(x * 1.7 + y * 0.8) *
+        Math.cos(y * 1.3) * 0.5;
+
+    return value === 0
+        ? 0
+        : Math.max(0, Math.min(9, value + variation));
+});
+
+// make chart a JavaScript function
+function chart() {
+
+  const n = data.width;
+  const m = data.height;
+  const width = 1800;
+  const height = Math.round(m / n * width);
+  const path = d3.geoPath().projection(d3.geoIdentity().scale(width / n));
+  const contours = d3.contours().size([n, m]);
+  const turbo = d3.interpolateTurbo;
+  const color = d3.scaleSequential(t =>
+    t === 0 ? "#ffffff" : turbo(t)
+  ).domain(d3.extent(data.values)).nice();
+
+  const svg = d3.create("svg")
+    .attr("viewBox", [0, 0, width, height])
+    .attr("preserveAspectRatio", "xMidYMid meet")
+    .attr("style", "width: 100%; height: 100%; display: block;");
+
+  function getGroup(d) { // group regions by elevation value
+    if (d < 2) return "unexplored";
+    if (d < 4) return "emerging";
+    if (d < 7) return "previous";
+    return "current";
+}
+  
+    svg.append("g")
+      .attr("stroke", "black")
+    .selectAll()
+    .data(color.ticks(15))
+    .join("path")
+      .attr("class", d => `contour ${getGroup(d)}`)
+      .attr("d", d => path(contours.contour(data.values, d)))
+      .attr("fill", color)
+
+       // Highlight the entire group
+    .on("mouseenter", function(event, d) {
+        svg.selectAll(`.${getGroup(d)}`)
+            .classed("highlighted", true);
+    })
+
+    // Remove the highlight
+    .on("mouseleave", function(event, d) {
+        svg.selectAll(`.${getGroup(d)}`)
+            .classed("highlighted", false);
+    })
+
+    // Click the group
+    .on("click", function(event, d) {
+        console.log(getGroup(d));
+    });
+
+  return svg.node();
+}
+
+// display the chart on the webpage
+document.getElementById("chart").appendChild(chart());
+
+</script>
+
+</body>
+</html>
