@@ -73,7 +73,7 @@ function chart() {
   const contours = d3.contours().size([n, m]);
   const turbo = d3.interpolateTurbo;
   const color = d3.scaleSequential(t =>
-    t === 0 ? "#ffffff" : turbo(t)
+    t === 0 ? "#f7f5ee" : turbo(t)
   ).domain(d3.extent(data.values)).nice();
 
   const svg = d3.create("svg")
@@ -100,13 +100,15 @@ function getGroup(d) {
     const [x, y] = path.centroid(d);
 
     // Low elevations belong to the valley
-    if (d.elevation < 1.5) return "valley";
+    if (d.elevation < 1.5 && d.elevation > 0) return "valley";
 
     // Lower portion of the map
-    if (y > height * 0.70) return "small-hill";
+    if (y > height * 0.70 && d.elevation > 0) return "small-hill";
 
     // Left portion of the map
-    if (x < width * 0.50) return "peak-one";
+    if (x < width * 0.50 && d.elevation > 0) return "peak-one";
+
+    if (d.elevation === 0) return "nothing";
 
     // Right portion of the map
     return "peak-two";
@@ -135,6 +137,8 @@ svg.append("g")
 
  // Highlight the region and show its label
 .on("mouseenter", function(event, d) {
+  if (d.elevation === 0) return;
+
     svg.selectAll(`.${getGroup(d)}`)
         .classed("highlighted", true);
 
