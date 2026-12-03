@@ -122,6 +122,19 @@
       text-decoration: underline;
     }
 
+    .legend ul {
+      padding-left: 18px;
+    }
+
+    .legend li {
+      margin: 12px 0;
+    }
+
+    .legend li p {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+    }
+
     footer {
       font-family: Arial, sans-serif;
       font-size: 0.75rem;
