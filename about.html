@@ -29,12 +29,12 @@ const data = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 2, 2, 3, 3, 2, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
     0, 0, 0, 2, 2, 3, 3, 2, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
-    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 4, 4, 2, 2, 0, 0,
-    0, 0, 0, 4, 4, 9, 9, 6, 6, 3, 3, 3, 4, 4, 7, 7, 3, 3, 0, 0,
-    0, 0, 0, 4, 4, 9, 9, 6, 6, 3, 3, 3, 4, 4, 7, 7, 3, 3, 0, 0,
-    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 5, 5, 2, 2, 0, 0,
-    0, 0, 0, 3, 3, 6, 6, 4, 4, 2, 2, 2, 3, 3, 5, 5, 2, 2, 0, 0,
-    0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 1, 1, 2, 3, 3, 4, 4, 2, 2, 0, 0,
+    0, 0, 0, 4, 4, 9, 9, 6, 6, 1, 1, 3, 4, 4, 7, 7, 3, 3, 0, 0,
+    0, 0, 0, 4, 4, 9, 9, 6, 6, 1, 1, 3, 4, 4, 7, 7, 3, 3, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 1, 1, 2, 3, 3, 5, 5, 2, 2, 0, 0,
+    0, 0, 0, 3, 3, 6, 6, 4, 4, 1, 1, 2, 3, 3, 5, 5, 2, 2, 0, 0,
+    0, 0, 0, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 1, 1, 0, 0,
     0, 0, 0, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
     0, 0, 0, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0,
     0, 0, 0, 0, 0, 1, 1, 3, 3, 3, 3, 3, 5, 5, 1, 1, 0, 0, 0, 0,
@@ -76,23 +76,47 @@ function chart() {
     .attr("preserveAspectRatio", "xMidYMid meet")
     .attr("style", "width: 100%; height: 100%; display: block;");
 
-  function getGroup(d) { // group regions by elevation value
-    if (d < 2) return "unexplored";
-    if (d < 4) return "emerging";
-    if (d < 7) return "previous";
-    return "current";
+// Separate disconnected contour polygons
+    const regions = color.ticks(15).flatMap(level => {
+
+    const geometry = contours.contour(data.values, level);
+
+    return geometry.coordinates.map(polygon => ({
+        type: "Polygon",
+        coordinates: polygon,
+        elevation: level
+        }));
+
+    });
+
+// Group contours by spatial location
+function getGroup(d) {
+
+    const [x, y] = path.centroid(d);
+
+    // Low elevations belong to the valley
+    if (d.elevation < 1.5) return "valley";
+
+    // Lower portion of the map
+    if (y > height * 0.70) return "small-hill";
+
+    // Left portion of the map
+    if (x < width * 0.50) return "peak-one";
+
+    // Right portion of the map
+    return "peak-two";
 }
   
-    svg.append("g")
-      .attr("stroke", "black")
-    .selectAll()
-    .data(color.ticks(15))
+svg.append("g")
+    .attr("stroke", "black")
+    .selectAll("path")
+    .data(regions)
     .join("path")
-      .attr("class", d => `contour ${getGroup(d)}`)
-      .attr("d", d => path(contours.contour(data.values, d)))
-      .attr("fill", color)
+    .attr("class", d => `contour ${getGroup(d)}`)
+    .attr("d", d => path(d))
+    .attr("fill", d => color(d.elevation))
 
-       // Highlight the entire group
+    // Highlight the entire region
     .on("mouseenter", function(event, d) {
         svg.selectAll(`.${getGroup(d)}`)
             .classed("highlighted", true);
@@ -104,7 +128,7 @@ function chart() {
             .classed("highlighted", false);
     })
 
-    // Click the group
+    // Click the region
     .on("click", function(event, d) {
         console.log(getGroup(d));
     });
