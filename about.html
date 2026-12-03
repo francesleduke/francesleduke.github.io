@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
+  <title>Frances LeDuke | Researcher + Creative Coder</title>
+  
     <!-- import d3 -->
     <script src="https://cdn.jsdelivr.net/npm/d3@7"></script> 
 
@@ -13,9 +14,13 @@
 
 <body>
 
-<!-- make a container for the chart -->
+<div class="page">
+  <header>
+    <h1 style="color:#edc9d8">Frances LeDuke</h1>
+    <div class="subtitle">researcher + creative coder</div>
+  </header>
 
-<div id="chart"></div>
+  <main id="chart" class="map-container" aria-label="Interactive terrain chart"></main>
 
 <script>
 
@@ -74,7 +79,7 @@ function chart() {
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, width, height])
     .attr("preserveAspectRatio", "xMidYMid meet")
-    .attr("style", "width: 100%; height: 100%; display: block;");
+    .attr("style", "width: 100%; height: auto; display: block;");
 
 // Separate disconnected contour polygons
     const regions = color.ticks(15).flatMap(level => {
@@ -106,6 +111,18 @@ function getGroup(d) {
     // Right portion of the map
     return "peak-two";
 }
+
+const labels = {
+    "valley": "Unexplored Territory",
+    "small-hill": "Emerging Interests",
+    "peak-one": "Current Research",
+    "peak-two": "Previous Research"
+};
+
+const tooltip = d3.select("body")
+    .append("div")
+    .attr("class", "tooltip")
+    .style("opacity", 0);
   
 svg.append("g")
     .attr("stroke", "black")
@@ -116,17 +133,30 @@ svg.append("g")
     .attr("d", d => path(d))
     .attr("fill", d => color(d.elevation))
 
-    // Highlight the entire region
-    .on("mouseenter", function(event, d) {
-        svg.selectAll(`.${getGroup(d)}`)
-            .classed("highlighted", true);
-    })
+ // Highlight the region and show its label
+.on("mouseenter", function(event, d) {
+    svg.selectAll(`.${getGroup(d)}`)
+        .classed("highlighted", true);
 
-    // Remove the highlight
-    .on("mouseleave", function(event, d) {
-        svg.selectAll(`.${getGroup(d)}`)
-            .classed("highlighted", false);
-    })
+    tooltip
+        .text(labels[getGroup(d)])
+        .style("opacity", 1);
+})
+
+// Make the label follow the cursor
+.on("mousemove", function(event) {
+    tooltip
+        .style("left", (event.pageX + 15) + "px")
+        .style("top", (event.pageY + 15) + "px");
+})
+
+// Remove the highlight and hide the label
+.on("mouseleave", function(event, d) {
+    svg.selectAll(`.${getGroup(d)}`)
+        .classed("highlighted", false);
+
+    tooltip.style("opacity", 0);
+})
 
     // Click the region
     .on("click", function(event, d) {
@@ -140,6 +170,11 @@ svg.append("g")
 document.getElementById("chart").appendChild(chart());
 
 </script>
+
+  <footer>
+    An experimental atlas of research, projects, and ideas.
+  </footer>
+</div>
 
 </body>
 </html>
